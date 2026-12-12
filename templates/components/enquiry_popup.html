@@ -1,0 +1,152 @@
+{% load static %}
+
+<div x-data="enquiryPopup()" x-init="init()" @open-enquiry-popup.window="open = true" x-show="open" x-cloak
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-opacity"
+    style="display: none;">
+    <div @click.away="close()"
+        class="bg-white rounded-2xl shadow-2xl w-full max-w-lg relative overflow-hidden flex flex-col">
+        <!-- Header -->
+        <div class="bg-[#0a192f] p-6 text-center relative">
+            <button @click="close()"
+                class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl leading-none">
+                &times;
+            </button>
+            <h2 class="text-2xl font-bold text-white mb-1">Enrollment Form</h2>
+            <p class="text-sm text-gray-300">Register now to secure your seat for 2025-26.</p>
+        </div>
+
+        <!-- Form -->
+        <div x-show="!submitted" class="p-6">
+            <form @submit.prevent="submit()" class="space-y-4">
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Which course are you enrolling
+                        for?</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" @click="formType = 'academic'"
+                            :class="formType === 'academic' ? 'border-[#0a192f] bg-blue-50 text-[#0a192f]' : 'border-gray-200 text-gray-600 hover:border-gray-400'"
+                            class="border-2 rounded-lg p-3 text-sm font-semibold transition">
+                            📚 Academic<br><span class="text-xs font-normal">Class 9-12</span>
+                        </button>
+                        <button type="button" @click="formType = 'computer'"
+                            :class="formType === 'computer' ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-gray-200 text-gray-600 hover:border-gray-400'"
+                            class="border-2 rounded-lg p-3 text-sm font-semibold transition">
+                            💻 Computer<br><span class="text-xs font-normal">DCA, Python, etc.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Student Name</label>
+                        <input type="text" x-model="name" required placeholder="Rahul"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
+                        <input type="tel" x-model="phone" required pattern="[0-9]{10}" placeholder="9876543210"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-50">
+                    </div>
+                </div>
+
+                <div x-show="formType === 'academic'" x-cloak>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Select Class</label>
+                    <select x-model="academicClass"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-50">
+                        <option value="">-- Select Class --</option>
+                        <option>Class 9</option>
+                        <option>Class 10</option>
+                        <option>+2 Science</option>
+                    </select>
+                </div>
+
+                <div x-show="formType === 'computer'" x-cloak>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Select Computer Course</label>
+                    <select x-model="computerCourse"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-50">
+                        <option value="">-- Select Course --</option>
+                        <option>DCA</option>
+                        <option>PGDCA</option>
+                        <option>JAVA</option>
+                        <option>Python</option>
+                        <option>Web Development</option>
+                        <option>App Development</option>
+                    </select>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-yellow-400 text-[#0a192f] py-3 rounded-lg font-bold text-lg hover:bg-yellow-300 transition shadow-md mt-2">
+                    Confirm Enrollment
+                </button>
+            </form>
+            <p class="text-[10px] text-gray-400 text-center mt-3">By registering, you agree to our terms & conditions.
+            </p>
+        </div>
+
+        <!-- Success Screen -->
+        <div x-show="submitted" x-cloak class="p-10 text-center">
+            <div
+                class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4">
+                ✅</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Enrollment Received!</h2>
+            <p class="text-gray-600 mb-6 text-sm">Thank you, <span x-text="name" class="font-bold"></span>. Our team
+                will call you shortly to confirm your batch details.</p>
+            <button @click="close()"
+                class="bg-[#0a192f] text-white px-8 py-2.5 rounded-lg font-semibold hover:bg-blue-900">Done</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function enquiryPopup() {
+        return {
+            open: false,
+            submitted: false,
+            formType: 'academic',
+            name: '',
+            phone: '',
+            academicClass: '',
+            computerCourse: '',
+
+            init() {
+                const dismissed = localStorage.getItem('popup_dismissed');
+                if (!dismissed) {
+                    setTimeout(() => {
+                        this.open = true;
+                    }, 3000);
+                }
+            },
+
+            close() {
+                this.open = false;
+                localStorage.setItem('popup_dismissed', 'true');
+            },
+
+            submit() {
+                const payload = {
+                    name: this.name,
+                    phone: this.phone,
+                    formType: this.formType,
+                    academicClass: this.academicClass,
+                    computerCourse: this.computerCourse
+                };
+
+                fetch('/api/submit-enquiry/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}' // Django ka security token
+                    },
+                    body: JSON.stringify(payload)
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            this.submitted = true; // Success screen dikhao
+                        }
+                    });
+            }
+        }
+    }
+</script>

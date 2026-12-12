@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}All Courses - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-10">
+    <div class="max-w-7xl mx-auto px-4">
+        
+        <!-- Header & Filters -->
+        <div class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-[#0a192f] mb-2">Explore All Courses</h1>
+            <p class="text-gray-600">Find the perfect batch for your academic or professional growth.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-4 gap-8">
+            <!-- LEFT: Filters & Grid -->
+            <div class="lg:col-span-3">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-8 flex flex-wrap gap-4 items-center">
+                    <span class="font-bold text-gray-700 text-sm">Filter By:</span>
+                    <select name="type" class="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500" hx-get="{% url 'all_courses' %}" hx-target="#course-grid" hx-trigger="change" hx-include="[name='class']">
+                        <option value="all" {% if course_type == 'all' %}selected{% endif %}>All Categories</option>
+                        <option value="academic" {% if course_type == 'academic' %}selected{% endif %}>Academic Coaching</option>
+                        <option value="computer" {% if course_type == 'computer' %}selected{% endif %}>Computer Courses</option>
+                    </select>
+
+                    <select name="class" class="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 {% if course_type == 'computer' %}opacity-50 pointer-events-none{% endif %}" hx-get="{% url 'all_courses' %}" hx-target="#course-grid" hx-trigger="change" hx-include="[name='type']">
+                        <option value="all">All Classes</option>
+                        <option value="Class 9" {% if selected_class == 'Class 9' %}selected{% endif %}>Class 9</option>
+                        <option value="Class 10" {% if selected_class == 'Class 10' %}selected{% endif %}>Class 10</option>
+                        <option value="+2 Science" {% if selected_class == '+2 Science' %}selected{% endif %}>+2 Science</option>
+                    </select>
+                </div>
+
+                <div id="course-grid">
+                    {% include 'catalog/partials/course_grid.html' %}
+                </div>
+            </div>
+
+            <!-- RIGHT: Notice Board Panel -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 sticky top-24 overflow-hidden">
+                    <div class="bg-[#0a192f] p-4 flex items-center gap-2">
+                        <span class="text-yellow-400 text-xl">📢</span>
+                        <h3 class="text-white font-bold text-lg">Notice Board</h3>
+                    </div>
+                    <div class="max-h-[500px] overflow-y-auto">
+                        <ul class="divide-y divide-gray-100">
+                            <!-- Hum context processor se 'notices' le rahe hain (jo har page pe available hai) -->
+                            {% for notice in notices %}
+                            <li class="p-4 hover:bg-gray-50 transition">
+                                <div class="flex gap-3">
+                                    <div class="w-2 h-2 mt-1.5 rounded-full bg-blue-500 shrink-0"></div>
+                                    <div>
+                                        <p class="text-sm text-gray-800 font-medium leading-snug">{{ notice }}</p>
+                                    </div>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .htmx-indicator { display: none; }
+    .htmx-request .htmx-indicator { display: flex; }
+    .htmx-request #course-grid { opacity: 0.5; transition: opacity 200ms ease; }
+</style>
+{% endblock %}
